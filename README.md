@@ -80,3 +80,13 @@ frontend/   React interface, styles and Vite configuration
 3. The serializer validates JSON and converts it to or from a Todo model.
 4. Django reads or writes the SQLite database and returns JSON.
 5. React updates state, and React redraws the changed list.
+
+## Project scope and engineering notes
+
+> **Project focus:** Task-management application with a Django backend and a separate static browser demonstration.
+
+The GitHub Pages version and Django-backed local version have different persistence guarantees. Document the mode being used and test persistence after refresh.
+
+### Verification status
+
+Build, automated tests, accessibility, responsive behaviour, deployment availability and Lighthouse metrics must be recorded from an actual run. No score or live availability is asserted until measured.
