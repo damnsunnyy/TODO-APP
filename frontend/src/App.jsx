@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { countCompleted, filterTodos, normalizeTodoList, normalizeTodoTitle } from "./todo-utils.js";
 import "./App.css";
 
 const API_URL = "/api/todos/";
@@ -8,7 +9,7 @@ const DEMO_STORAGE_KEY = "todo-app-demo-items";
 function readDemoTodos() {
   try {
     const items = JSON.parse(window.localStorage.getItem(DEMO_STORAGE_KEY) || "[]");
-    return Array.isArray(items) ? items : [];
+    return normalizeTodoList(items);
   } catch {
     return [];
   }
@@ -96,11 +97,12 @@ function App() {
 
   async function addTodo(event) {
     event.preventDefault();
-    if (!title.trim()) return;
+    const normalizedTitle = normalizeTodoTitle(title);
+    if (!normalizedTitle) return;
     setSaving(true);
     setError("");
     try {
-      const todo = await createTodo(title.trim());
+      const todo = await createTodo(normalizedTitle);
       setTodos((current) => [todo, ...current]);
       setTitle("");
     } catch (err) {
@@ -143,10 +145,11 @@ function App() {
 
   async function saveTodo(event, id) {
     event.preventDefault();
-    if (!editingTitle.trim()) return;
+    const normalizedTitle = normalizeTodoTitle(editingTitle);
+    if (!normalizedTitle) return;
     setError("");
     try {
-      const updated = await updateTodo(id, { title: editingTitle.trim() });
+      const updated = await updateTodo(id, { title: normalizedTitle });
       setTodos((current) => current.map((todo) => todo.id === updated.id ? updated : todo));
       cancelEditing();
     } catch (err) {
@@ -154,11 +157,8 @@ function App() {
     }
   }
 
-  const completedCount = todos.filter((todo) => todo.completed).length;
-  const visibleTodos = useMemo(() => todos.filter((todo) => {
-    const matchesFilter = filter === "all" || (filter === "completed" ? todo.completed : !todo.completed);
-    return matchesFilter && todo.title.toLowerCase().includes(search.trim().toLowerCase());
-  }), [todos, filter, search]);
+  const completedCount = countCompleted(todos);
+  const visibleTodos = useMemo(() => filterTodos(todos, filter, search), [todos, filter, search]);
 
   async function clearCompleted() {
     const completed = todos.filter((todo) => todo.completed);
