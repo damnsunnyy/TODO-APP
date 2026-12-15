@@ -1,5 +1,7 @@
 # Full-Stack Todo Application
 
+[![Todo CI](https://github.com/damnsunnyy/TODO-APP/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/damnsunnyy/TODO-APP/actions/workflows/ci.yml) [![Pages deployment](https://github.com/damnsunnyy/TODO-APP/actions/workflows/deploy-pages.yml/badge.svg?branch=main)](https://github.com/damnsunnyy/TODO-APP/actions/workflows/deploy-pages.yml)
+
 **Live demo:** [https://damnsunnyy.github.io/TODO-APP/](https://damnsunnyy.github.io/TODO-APP/)
 
 A classroom friendly CRUD app built with React + Vite, Django REST Framework, and SQLite. React manages the interface and sends HTTP requests with `fetch()`. Django validates each request and reads or writes Todo records in SQLite.
@@ -31,6 +33,7 @@ cd backend
 python -m venv venv
 source venv/bin/activate          # Windows: venv\\Scripts\\activate
 pip install -r requirements.txt
+cp .env.example .env            # Windows: copy .env.example .env
 python manage.py migrate
 python manage.py runserver
 ```
@@ -49,9 +52,20 @@ npm run dev
 
 Open `http://localhost:3000`. Vite proxies `/api` requests to Django. CORS is also configured for the local development hostnames.
 
+## Quality checks
+
+The GitHub Actions CI workflow runs Django system checks and API CRUD/validation tests, then runs the frontend utility tests and production build:
+
+```bash
+cd backend && python manage.py check && python manage.py test
+cd ../frontend && npm test && npm run build
+```
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) for development and deployment requirements.
+
 ## GitHub Pages deployment
 
-The `deploy-pages.yml` workflow builds the React client with `VITE_DEMO_MODE=true` and publishes `frontend/dist` whenever changes reach `main`. The Django API remains a local deployment and is not hosted by GitHub Pages.
+The `deploy-pages.yml` workflow builds the React client with `VITE_DEMO_MODE=true` and publishes `frontend/dist` whenever changes reach `main`. The Django API remains a local deployment and is not hosted by GitHub Pages. The Pages demo uses browser-local storage and does not write to the local SQLite database.
 
 ## API endpoints
 
