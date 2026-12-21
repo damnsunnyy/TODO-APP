@@ -5,6 +5,7 @@ import {
   filterTodos,
   normalizeTodoList,
   normalizeTodoTitle,
+  removeCompletedTodos,
 } from "./todo-utils.js";
 
 const todos = [
@@ -45,4 +46,12 @@ test("normalizes persisted demo data and discards malformed records", () => {
 test("counts completed tasks", () => {
   assert.equal(countCompleted(todos), 1);
   assert.equal(countCompleted([]), 0);
+});
+
+
+test("removes completed todos in one immutable operation", () => {
+  const result = removeCompletedTodos(todos);
+  assert.deepEqual(result.remaining.map((todo) => todo.id), [1, 3]);
+  assert.equal(result.deletedCount, 1);
+  assert.equal(todos.length, 3);
 });
