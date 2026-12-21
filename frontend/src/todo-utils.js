@@ -34,3 +34,9 @@ export function filterTodos(todos, filter = "all", search = "") {
 export function countCompleted(todos) {
   return todos.filter((todo) => todo.completed).length;
 }
+
+
+export function removeCompletedTodos(todos) {
+  const remaining = todos.filter((todo) => !todo.completed);
+  return { remaining, deletedCount: todos.length - remaining.length };
+}
