@@ -49,3 +49,19 @@ class TodoApiTests(APITestCase):
     def test_missing_todo_returns_not_found(self):
         response = self.client.get(f"{self.url}99999/")
         self.assertEqual(response.status_code, 404)
+
+
+    def test_clear_completed_deletes_only_completed_todos_and_is_idempotent(self):
+        Todo.objects.create(title="Pending task", completed=False)
+        Todo.objects.create(title="Finished one", completed=True)
+        Todo.objects.create(title="Finished two", completed=True)
+
+        response = self.client.post(f"{self.url}clear-completed/", {}, format="json")
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data, {"deleted": 2})
+        self.assertEqual(list(Todo.objects.values_list("title", flat=True)), ["Pending task"])
+
+        repeated = self.client.post(f"{self.url}clear-completed/", {}, format="json")
+        self.assertEqual(repeated.status_code, 200)
+        self.assertEqual(repeated.data, {"deleted": 0})
