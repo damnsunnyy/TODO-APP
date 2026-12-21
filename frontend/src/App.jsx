@@ -44,6 +44,14 @@ async function updateTodo(id, changes) {
   return updated.find((todo) => todo.id === id);
 }
 
+async function clearCompletedTodos() {
+  if (!DEMO_MODE) return request(`${API_URL}clear-completed/`, { method: "POST" });
+  const current = readDemoTodos();
+  const remaining = current.filter((todo) => !todo.completed);
+  writeDemoTodos(remaining);
+  return { deleted: current.length - remaining.length };
+}
+
 async function removeTodo(id) {
   if (!DEMO_MODE) return request(`${API_URL}${id}/`, { method: "DELETE" });
   writeDemoTodos(readDemoTodos().filter((todo) => todo.id !== id));
@@ -75,6 +83,7 @@ function App() {
   const [editingTitle, setEditingTitle] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [clearingCompleted, setClearingCompleted] = useState(false);
   const [error, setError] = useState("");
   const [filter, setFilter] = useState("all");
   const [search, setSearch] = useState("");
@@ -161,8 +170,18 @@ function App() {
   const visibleTodos = useMemo(() => filterTodos(todos, filter, search), [todos, filter, search]);
 
   async function clearCompleted() {
-    const completed = todos.filter((todo) => todo.completed);
-    for (const todo of completed) await deleteTodo(todo.id);
+    if (clearingCompleted || completedCount === 0) return;
+    setClearingCompleted(true);
+    setError("");
+    try {
+      await clearCompletedTodos();
+      setTodos((current) => current.filter((todo) => !todo.completed));
+      if (editingId && todos.find((todo) => todo.id === editingId)?.completed) cancelEditing();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setClearingCompleted(false);
+    }
   }
 
   return (
@@ -221,7 +240,7 @@ function App() {
           ))}
         </div>
 
-        <footer className="list-footer"><span>{todos.length - completedCount} {todos.length - completedCount === 1 ? "task" : "tasks"} remaining</span>{completedCount > 0 && <button className="text-button" type="button" onClick={clearCompleted}>Clear completed</button>}</footer>
+        <footer className="list-footer"><span>{todos.length - completedCount} {todos.length - completedCount === 1 ? "task" : "tasks"} remaining</span>{completedCount > 0 && <button className="text-button" type="button" onClick={clearCompleted} disabled={clearingCompleted}>{clearingCompleted ? "Clearing…" : "Clear completed"}</button>}</footer>
       </section>
       <p className="credit">Built with React, Django REST Framework &amp; SQLite</p>
     </main>
